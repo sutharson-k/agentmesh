@@ -74,10 +74,10 @@ def cmd_server(args: argparse.Namespace) -> int:
     return 0
 
 
-async def _run_worker(cfg: Config) -> None:
+async def _run_worker(cfg: Config, *, allow_fake_fallback: bool = False) -> None:
     from .worker.daemon import WorkerDaemon, install_signal_handlers
 
-    daemon = WorkerDaemon(cfg)
+    daemon = WorkerDaemon(cfg, allow_fake_fallback=allow_fake_fallback)
     loop = asyncio.get_running_loop()
     install_signal_handlers(daemon, loop)
     try:
@@ -118,7 +118,9 @@ def cmd_worker(args: argparse.Namespace) -> int:
     cfg.validate()
     setup_logging(cfg.server.log_level, "worker", json_logs=cfg.server.json_logs)
     try:
-        asyncio.run(_run_worker(cfg))
+        asyncio.run(
+            _run_worker(cfg, allow_fake_fallback=getattr(args, "allow_fake_fallback", False))
+        )
     except KeyboardInterrupt:
         pass
     return 0

@@ -330,7 +330,7 @@ class DockerBackend(SandboxBackend):
         )
 
     async def _wait_proxy(self, name: str, deadline: float) -> None:
-        while mono() < deadline and mono() < deadline:
+        while mono() < deadline:
             code, out, _ = await self._run([self.docker, "logs", "--tail", "50", name], check=False)
             if code == 0 and "listening" in out:
                 return

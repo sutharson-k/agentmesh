@@ -303,7 +303,7 @@ class FirecrackerBackend(SandboxBackend):
         proc: asyncio.subprocess.Process,
     ) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
         last: Exception | None = None
-        while mono() < deadline and mono() < deadline:
+        while mono() < deadline:
             if proc.returncode is not None:
                 raise RuntimeError(f"firecracker exited with {proc.returncode}")
             try:
