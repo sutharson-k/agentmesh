@@ -1,86 +1,179 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>AgentMesh — Sandbox Fleet Control</title>
+<meta name="color-scheme" content="dark light" />
+<title>AgentMesh — Fleet Control</title>
 <style>
   :root{
-    --bg:#080b11; --panel:#0f141d; --panel2:#141b26; --line:#1f2937;
-    --text:#e6edf7; --muted:#7d8da5; --dim:#4b5b70;
+    --bg:#070a10; --bg2:#0a0e16; --panel:#101722; --panel2:#151e2c;
+    --line:#202c3d; --line2:#2a3a51; --text:#e8eef9; --text2:#c2cede;
+    --muted:#8595ad; --dim:#56677f;
     --cyan:#5eead4; --blue:#7dd3fc; --violet:#a78bfa; --amber:#fbbf24;
-    --red:#fb7185; --green:#34d399; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --red:#fb7185; --green:#34d399;
+    --accent:var(--cyan); --accent-soft:rgba(94,234,212,.12);
+    --shadow:0 18px 50px rgba(0,0,0,.45);
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --r:14px; --r-sm:9px;
+  }
+  html[data-theme="light"]{
+    --bg:#f4f7fb; --bg2:#eef2f8; --panel:#ffffff; --panel2:#f7f9fc;
+    --line:#dce4ef; --line2:#c9d5e5; --text:#142033; --text2:#33445e;
+    --muted:#61728b; --dim:#8a9ab1;
+    --cyan:#0d9488; --blue:#0284c7; --violet:#7c3aed; --amber:#b45309;
+    --red:#e11d48; --green:#059669;
+    --accent:#0d9488; --accent-soft:rgba(13,148,136,.10);
+    --shadow:0 18px 46px rgba(30,50,80,.14);
   }
   *{box-sizing:border-box}
-  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);
-    font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
-    max-width:100%;overflow-x:hidden}
-  body{background-image:
-      radial-gradient(900px 500px at 15% -10%, rgba(94,234,212,.08), transparent 60%),
-      radial-gradient(800px 420px at 90% 0%, rgba(167,139,250,.08), transparent 55%),
-      linear-gradient(rgba(255,255,255,.02) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,.02) 1px, transparent 1px);
-    background-size:auto,auto,42px 42px,42px 42px}
-  .wrap{max-width:1320px;margin:0 auto;padding:26px 24px 60px}
-  header{display:flex;align-items:center;gap:14px;padding-bottom:22px}
-  .logo{width:38px;height:38px;position:relative;filter:drop-shadow(0 0 18px rgba(94,234,212,.35))}
+  html,body{margin:0;min-height:100%;max-width:100%;overflow-x:hidden}
+  body{
+    background:var(--bg);color:var(--text);font:14px/1.55 var(--sans);
+    background-image:
+      radial-gradient(900px 520px at 12% -12%, rgba(94,234,212,.07), transparent 62%),
+      radial-gradient(820px 440px at 92% -4%, rgba(167,139,250,.07), transparent 58%),
+      linear-gradient(rgba(140,170,210,.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(140,170,210,.025) 1px, transparent 1px);
+    background-size:auto,auto,44px 44px,44px 44px;
+    transition:background-color .3s,color .3s;
+  }
+  html[data-theme="light"] body{
+    background-image:
+      radial-gradient(900px 520px at 12% -12%, rgba(13,148,136,.09), transparent 62%),
+      radial-gradient(820px 440px at 92% -4%, rgba(124,58,237,.08), transparent 58%),
+      linear-gradient(rgba(40,70,110,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(40,70,110,.035) 1px, transparent 1px);
+  }
+  a{color:inherit}
+  ::selection{background:var(--accent-soft)}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .wrap{max-width:1360px;margin:0 auto;padding:22px 26px 60px}
+
+  /* ---------------- header ---------------- */
+  header{display:flex;align-items:center;gap:14px;padding-bottom:20px;flex-wrap:wrap}
+  .logo{width:42px;height:42px;flex:none;filter:drop-shadow(0 0 18px rgba(94,234,212,.3))}
   .logo svg{width:100%;height:100%}
-  h1{font-size:18px;letter-spacing:.2px;margin:0;font-weight:650}
-  h1 span{color:var(--muted);font-weight:400}
-  .dot{width:7px;height:7px;border-radius:50%;background:var(--green);
-    box-shadow:0 0 0 4px rgba(52,211,153,.12), 0 0 14px rgba(52,211,153,.7);
-    animation:pulse 2.4s ease-in-out infinite}
-  @keyframes pulse{50%{opacity:.45;transform:scale(.85)}}
-  .statusline{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;font-family:var(--mono)}
+  .brand h1{font-size:19px;font-weight:680;letter-spacing:.2px;margin:0;line-height:1.2}
+  .brand h1 span{color:var(--muted);font-weight:430}
+  .statusline{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11.5px;font-family:var(--mono);margin-top:3px}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--amber);flex:none;
+    box-shadow:0 0 0 4px rgba(251,191,36,.12);transition:background .3s,box-shadow .3s}
+  .dot.online{background:var(--green);box-shadow:0 0 0 4px rgba(52,211,153,.12),0 0 14px rgba(52,211,153,.6);animation:pulse 2.4s ease-in-out infinite}
+  .dot.offline{background:var(--red);box-shadow:0 0 0 4px rgba(251,113,133,.12)}
+  @keyframes pulse{50%{opacity:.55;transform:scale(.82)}}
   .grow{flex:1}
-  .btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;
-    padding:7px 11px;font:12px var(--mono);cursor:pointer;transition:.15s}
-  .btn:hover{border-color:#334155;background:#182131}
-  .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}
-  .card{background:linear-gradient(180deg,rgba(20,27,38,.9),rgba(15,20,29,.9));
-    border:1px solid var(--line);border-radius:12px;position:relative;overflow:hidden}
-  .card::after{content:"";position:absolute;inset:0;border-radius:12px;pointer-events:none;
-    background:linear-gradient(180deg,rgba(255,255,255,.035),transparent 35%)}
-  .kpi{padding:15px 16px 13px}
-  .kpi .label{font:10.5px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.11em}
-  .kpi .value{font-size:30px;font-weight:600;letter-spacing:-.02em;margin-top:5px;font-variant-numeric:tabular-nums}
-  .kpi .sub{font:11px var(--mono);color:var(--dim);margin-top:3px}
-  .kpi.active .value{color:var(--cyan)}
-  .kpi.queued .value{color:var(--blue)}
-  .kpi.ok .value{color:var(--green)}
-  .kpi.fail .value{color:var(--red)}
-  .grid{display:grid;grid-template-columns:1.55fr .9fr;gap:16px}
-  .grid>div,.panel{min-width:0}
-  .panel{padding:16px 18px}
-  .panel h2{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);
-    margin:0 0 14px;font-weight:600;font-family:var(--mono);display:flex;align-items:center;gap:8px}
-  .panel h2 .tag{margin-left:auto;color:var(--dim);letter-spacing:0;text-transform:none;font-size:10.5px}
+  .chip{font:11px var(--mono);color:var(--muted);border:1px solid var(--line);
+    background:var(--panel);border-radius:8px;padding:6px 10px;white-space:nowrap}
+  .btn{background:var(--panel2);border:1px solid var(--line);color:var(--text2);border-radius:var(--r-sm);
+    padding:8px 13px;font:12px var(--mono);cursor:pointer;transition:.16s;display:inline-flex;
+    align-items:center;gap:7px;white-space:nowrap}
+  .btn:hover{border-color:var(--line2);background:var(--panel2);color:var(--text)}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{border-color:rgba(94,234,212,.35);color:var(--cyan);background:var(--accent-soft)}
+  .btn.primary:hover{background:rgba(94,234,212,.18);color:var(--cyan)}
+  .btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+  .btn.ghost:hover{background:var(--panel2);color:var(--text)}
+  .btn.danger{color:var(--red);border-color:rgba(251,113,133,.28)}
+  .btn.danger:hover{background:rgba(251,113,133,.1)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn svg{width:14px;height:14px;flex:none}
+  .icon-btn{background:none;border:0;color:var(--dim);cursor:pointer;font:11px var(--mono);padding:3px 5px;border-radius:6px}
+  .icon-btn:hover{color:var(--red);background:rgba(251,113,133,.08)}
+
+  /* ---------------- kpis ---------------- */
+  .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px;margin-bottom:18px}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--line);border-radius:var(--r);position:relative;overflow:hidden;box-shadow:var(--shadow)}
+  .card::before{content:"";position:absolute;inset:0 0 auto;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.09),transparent)}
+  .kpi{padding:16px 17px 14px;display:flex;flex-direction:column;gap:2px}
+  .kpi .label{font:10.5px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.12em;
+    display:flex;align-items:center;gap:8px}
+  .kpi .label .ic{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;
+    background:var(--panel);border:1px solid var(--line);font-size:12px}
+  .kpi .value{font-size:32px;font-weight:640;letter-spacing:-.03em;margin-top:8px;font-variant-numeric:tabular-nums;line-height:1}
+  .kpi .sub{font:11px var(--mono);color:var(--dim);margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kpi.active .value,.kpi.active .ic{color:var(--cyan)}
+  .kpi.queued .value,.kpi.queued .ic{color:var(--blue)}
+  .kpi.ok .value,.kpi.ok .ic{color:var(--green)}
+  .kpi.fail .value,.kpi.fail .ic{color:var(--red)}
+  .kpi.workers .value,.kpi.workers .ic{color:var(--violet)}
+  .kpi .spark{position:absolute;right:14px;top:16px;width:46px;height:22px;opacity:.5}
+
+  /* ---------------- layout ---------------- */
+  .grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,.9fr);gap:18px;align-items:start}
+  .col{display:grid;gap:18px;min-width:0}
+  .panel{padding:18px 20px}
+  .panel h2{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+    margin:0 0 15px;font-weight:650;font-family:var(--mono);display:flex;align-items:center;gap:9px}
+  .panel h2 .tag{margin-left:auto;color:var(--dim);letter-spacing:0;text-transform:none;font-size:10.5px;font-weight:400}
+  .panel h2 .ic{font-size:13px;color:var(--accent)}
+
+  /* ---------------- composer ---------------- */
+  .composer textarea,.field,input.field,select.field{
+    width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-sm);
+    padding:10px 12px;color:var(--text);font:12px/1.55 var(--mono);outline:none;transition:border-color .15s,box-shadow .15s}
+  .field:focus,textarea:focus,select:focus{border-color:var(--line2);box-shadow:0 0 0 3px var(--accent-soft)}
+  textarea{min-height:98px;resize:vertical}
+  textarea::placeholder{color:var(--dim)}
+  .composer .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:9px;margin-top:11px}
+  .composer .fields label{display:flex;flex-direction:column;gap:5px;font:10px var(--mono);
+    color:var(--dim);text-transform:uppercase;letter-spacing:.09em}
+  .composer .fields .field{min-width:0;width:100%}
+  select.field{appearance:none;-webkit-appearance:none;padding-right:28px;
+    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238595ad' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 10px center}
+  select.field option,select.field optgroup{background:var(--panel);color:var(--text)}
+  .composefoot{display:flex;align-items:center;gap:10px;margin-top:13px}
+  .composefoot .fineprint{margin:0;flex:1;font-size:11px;color:var(--dim)}
+  .msg{font:11px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .msg.error{color:var(--red)} .msg.ok{color:var(--green)} .msg.info{color:var(--dim)}
+
+  /* ---------------- bars ---------------- */
   .bars{display:grid;gap:13px}
-  .bar .top{display:flex;justify-content:space-between;font:11.5px var(--mono);color:var(--muted);margin-bottom:6px}
-  .bar .top b{color:var(--text);font-weight:500}
-  .track{height:7px;background:#0a0f17;border-radius:20px;border:1px solid #1a2432;overflow:hidden}
+  .bar .top{display:flex;justify-content:space-between;gap:10px;font:11.5px var(--mono);color:var(--muted);margin-bottom:6px}
+  .bar .top b{color:var(--text2);font-weight:500;white-space:nowrap}
+  .track{height:7px;background:var(--bg2);border-radius:20px;border:1px solid var(--line);overflow:hidden}
   .fill{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--cyan),var(--blue));
     transition:width .6s cubic-bezier(.2,.8,.2,1)}
   .fill.violet{background:linear-gradient(90deg,var(--violet),#f0abfc)}
   .fill.amber{background:linear-gradient(90deg,var(--amber),#f97316)}
-  .tenants{margin-top:18px}
-  .tenant{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #1c2534;font:12px var(--mono)}
+  .tenants{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+  .tenant{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font:12px var(--mono)}
   .tenant:last-child{border-bottom:0}
-  .tenant .name{color:var(--text)}
-  .tenant .meta{color:var(--dim)}
+  .tenant .name{color:var(--text2)}
+  .tenant .meta{color:var(--dim);white-space:nowrap}
+
+  /* ---------------- tables ---------------- */
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-4px 0 13px}
+  .toolbar .search{flex:1;min-width:150px;display:flex;align-items:center;gap:8px;
+    background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-sm);padding:0 10px}
+  .toolbar .search svg{width:13px;height:13px;color:var(--dim);flex:none}
+  .toolbar .search input{flex:1;min-width:0;background:none;border:0;color:var(--text);
+    font:11.5px var(--mono);outline:none;padding:8px 0}
+  .toolbar .search input::placeholder{color:var(--dim)}
+  .toolbar select.field{width:auto;min-width:116px;padding:7px 26px 7px 9px;font-size:11px}
+  .tablescroll{overflow:auto;max-height:540px;margin:0 -8px;padding:0 8px;min-width:0;max-width:100%}
+  .tablescroll.tall{max-height:560px}
+  .tablescroll.models{max-height:330px}
+  .tablescroll thead th{position:sticky;top:0;z-index:2;background:var(--panel)}
   table{width:100%;border-collapse:collapse}
   th{text-align:left;font:10px var(--mono);letter-spacing:.12em;text-transform:uppercase;
-    color:var(--dim);padding:0 10px 10px;font-weight:500;border-bottom:1px solid var(--line)}
-  td{padding:9px 10px;border-bottom:1px solid #151d29;font-size:12.5px;vertical-align:middle}
+    color:var(--dim);padding:0 10px 10px;font-weight:550;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:10px;border-bottom:1px solid var(--line);font-size:12.5px;vertical-align:middle}
   tr:last-child td{border-bottom:0}
   tbody tr{transition:background .15s}
-  tbody tr:hover{background:rgba(125,211,252,.035)}
+  tbody tr.clickable{cursor:pointer}
+  tbody tr.clickable:hover{background:var(--accent-soft)}
   .mono{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
-  .taskname{max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .taskid{white-space:nowrap}
-  @keyframes flashrow{0%{background:rgba(94,234,212,.16)}100%{background:transparent}}
+  .taskname{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:520;color:var(--text2)}
+  .taskid{white-space:nowrap;color:var(--muted)}
+  .taskid .hash{color:var(--cyan)}
+  @keyframes flashrow{0%{background:var(--accent-soft)}100%{background:transparent}}
   tr.flash td{animation:flashrow 2.8s ease-out}
-  .pill{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:20px;
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:20px;
     font:10.5px var(--mono);letter-spacing:.02em;border:1px solid transparent;white-space:nowrap}
   .pill::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
   .st-running{color:var(--cyan);background:rgba(94,234,212,.08);border-color:rgba(94,234,212,.22)}
@@ -88,107 +181,136 @@
   .st-queued{color:var(--amber);background:rgba(251,191,36,.07);border-color:rgba(251,191,36,.2)}
   .st-succeeded{color:var(--green);background:rgba(52,211,153,.07);border-color:rgba(52,211,153,.2)}
   .st-failed,.st-timed_out{color:var(--red);background:rgba(251,113,133,.07);border-color:rgba(251,113,133,.2)}
-  .st-canceled{color:var(--dim);background:rgba(75,91,112,.1);border-color:rgba(75,91,112,.25)}
-  .empty{padding:30px;text-align:center;color:var(--dim);font:12px var(--mono)}
-  .workers{display:grid;gap:8px}
-  .worker{display:grid;grid-template-columns:1fr auto;gap:4px 14px;padding:9px 0;border-bottom:1px dashed #1c2534}
-  .worker:last-child{border-bottom:0}
-  .worker .id{font:11.5px var(--mono);color:var(--text);overflow:hidden;text-overflow:ellipsis}
-  .worker .st{font:10px var(--mono);align-self:center}
-  .worker .detail{grid-column:1/-1;font:10.5px var(--mono);color:var(--dim)}
-  footer{margin-top:26px;color:var(--dim);font:11px var(--mono);display:flex;gap:16px;flex-wrap:wrap}
-  .overlay{position:fixed;inset:0;background:rgba(4,7,12,.82);backdrop-filter:blur(6px);
-    display:none;place-items:center;z-index:20}
-  .overlay.show{display:grid}
-  .modal{width:min(420px,92vw);background:var(--panel);border:1px solid var(--line);
-    border-radius:14px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
-  .modal h3{margin:0 0 6px;font-size:15px}
-  .modal p{margin:0 0 14px;color:var(--muted);font-size:12.5px}
-  .modal input{width:100%;background:#0a0f17;border:1px solid var(--line);border-radius:8px;
-    padding:10px 11px;color:var(--text);font:12px var(--mono);outline:none}
-  .modal input:focus{border-color:#2b3b50}
-  .row{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}
-  .fineprint{color:var(--dim);font-size:11px;margin-top:12px}
-  .modeltools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
-  .switch{display:inline-flex;align-items:center;gap:7px;font:11px var(--mono);color:var(--muted);
-    cursor:pointer;user-select:none;border:1px solid var(--line);border-radius:8px;padding:6px 9px;background:#0a0f17}
-  .switch input{accent-color:var(--cyan);margin:0}
-  .field{background:#0a0f17;border:1px solid var(--line);border-radius:8px;padding:7px 9px;
-    color:var(--text);font:11px var(--mono);outline:none;min-width:200px;flex:1}
-  .field:focus{border-color:#2b3b50}
-  .badge{font:10px var(--mono);padding:2px 7px;border-radius:20px;border:1px solid}
+  .st-canceled{color:var(--dim);background:rgba(86,103,127,.1);border-color:rgba(86,103,127,.25)}
+  .badge{font:10px var(--mono);padding:2px 8px;border-radius:20px;border:1px solid}
   .badge.free{color:var(--green);border-color:rgba(52,211,153,.3);background:rgba(52,211,153,.07)}
   .badge.paid{color:var(--amber);border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.07)}
-  .modelname{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-    font-family:var(--mono);font-size:11.5px}
-  .modelprov{font:9.5px var(--mono);color:var(--dim);text-transform:uppercase;
-    letter-spacing:.09em;margin-top:2px}
-  .tablescroll{overflow:auto;max-height:470px;margin:0 -6px;padding:0 6px;min-width:0;max-width:100%}
-  .tablescroll.tall{max-height:520px}
-  .tablescroll.models{max-height:330px}
-  .tablescroll thead th{position:sticky;top:0;z-index:2;background:#121a26}
-  .tablescroll::-webkit-scrollbar{width:8px;height:8px}
-  .tablescroll::-webkit-scrollbar-thumb{background:#243349;border-radius:8px}
-  .tablescroll::-webkit-scrollbar-track{background:transparent}
-  .icon-btn{background:none;border:0;color:var(--dim);cursor:pointer;font:11px var(--mono);padding:2px 4px}
-  .icon-btn:hover{color:var(--red)}
-  .composer textarea{width:100%;min-height:104px;resize:vertical;font:12px/1.55 var(--mono)}
-  .composer textarea::placeholder{color:#465569}
-  .composer select.field{appearance:none;-webkit-appearance:none;padding-right:26px;
-    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%237d8da5' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E");
-    background-repeat:no-repeat;background-position:right 9px center}
-  .composer select.field option,.composer select.field optgroup{background:#0a0f17;color:var(--text)}
-  .composer .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin-top:10px}
-  .composer .fields label{display:flex;flex-direction:column;gap:4px;font:10px var(--mono);
-    color:var(--dim);text-transform:uppercase;letter-spacing:.1em}
-  .composer .fields .field{min-width:0;width:100%}
-  .composefoot{display:flex;align-items:center;gap:10px;margin-top:12px}
-  .composefoot .fineprint{margin:0;flex:1}
-  .btn.primary{border-color:#2b4a52;color:var(--cyan)}
-  .btn:disabled{opacity:.55;cursor:default}
-  @media(max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
-  @media(max-width:620px){.kpis{grid-template-columns:1fr 1fr}.wrap{padding:16px 12px 40px}
-    .taskname{max-width:130px} .composer .fields{grid-template-columns:repeat(2,1fr)}
-    th:nth-child(4),td:nth-child(4),th:nth-child(5),td:nth-child(5){display:none}}
-  @media(max-width:520px){th:nth-child(3),td:nth-child(3){display:none}
-    .composefoot{flex-wrap:wrap}.composefoot .btn{width:100%}}
+  .modelname{max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--mono);font-size:11.5px;color:var(--text2)}
+  .modelprov{font:9.5px var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.09em;margin-top:2px}
+  .empty{padding:32px 20px;text-align:center;color:var(--dim);font:12px var(--mono)}
+  .empty .big{font-size:24px;display:block;margin-bottom:8px;opacity:.5}
+
+  /* ---------------- workers / runtime ---------------- */
+  .workers{display:grid;gap:8px}
+  .worker{display:grid;grid-template-columns:1fr auto;gap:5px 14px;padding:10px 0;border-bottom:1px dashed var(--line)}
+  .worker:last-child{border-bottom:0}
+  .worker .id{font:11.5px var(--mono);color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .worker .st{font:10px var(--mono);align-self:center;white-space:nowrap}
+  .worker .detail{grid-column:1/-1;font:10.5px var(--mono);color:var(--dim)}
+  .wbar{grid-column:1/-1;height:4px;background:var(--bg2);border-radius:20px;overflow:hidden;margin-top:2px}
+  .wbar i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,var(--violet),var(--blue))}
+  .kv{display:grid;gap:0}
+  .kv .bar .top{margin-bottom:4px}
+  .fineprint{color:var(--dim);font:11px var(--mono)}
+
+  /* ---------------- footer ---------------- */
+  footer{margin-top:28px;color:var(--dim);font:11px var(--mono);display:flex;gap:16px;flex-wrap:wrap;
+    border-top:1px solid var(--line);padding-top:16px}
+  .kbd{font:10px var(--mono);border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--muted);background:var(--panel)}
+
+  /* ---------------- overlay / modal ---------------- */
+  .overlay{position:fixed;inset:0;background:rgba(4,7,12,.72);backdrop-filter:blur(7px);
+    display:none;place-items:center;z-index:40;padding:18px}
+  html[data-theme="light"] .overlay{background:rgba(20,32,51,.45)}
+  .overlay.show{display:grid}
+  .modal{width:min(560px,94vw);max-height:88vh;overflow:auto;background:var(--panel);
+    border:1px solid var(--line2);border-radius:16px;padding:24px;box-shadow:0 30px 90px rgba(0,0,0,.6);
+    animation:pop .2s ease-out}
+  @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+  .modal.wide{width:min(760px,96vw)}
+  .modal h3{margin:0 0 6px;font-size:17px}
+  .modal .sub{color:var(--muted);font-size:12.5px;margin:0 0 16px}
+  .modal input{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-sm);
+    padding:11px 12px;color:var(--text);font:12px var(--mono);outline:none}
+  .modal input:focus{border-color:var(--line2);box-shadow:0 0 0 3px var(--accent-soft)}
+  .row{display:flex;gap:8px;margin-top:14px;justify-content:flex-end;flex-wrap:wrap}
+  .detail-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:18px}
+  .detail-head .grow{flex:1;min-width:0}
+  .detail-head h3{font-family:var(--mono);font-size:14px;word-break:break-all}
+  .dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+  .dcell{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .dcell .k{font:9.5px var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.1em}
+  .dcell .v{font:12px var(--mono);color:var(--text2);margin-top:4px;word-break:break-word}
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:12px}
+  .tab{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);
+    font:11px var(--mono);padding:8px 12px;cursor:pointer}
+  .tab.active{color:var(--cyan);border-bottom-color:var(--cyan)}
+  .tabview{display:none}
+  .tabview.active{display:block}
+  pre.log{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px;
+    font:11px/1.6 var(--mono);color:var(--text2);white-space:pre-wrap;word-break:break-word;
+    max-height:300px;overflow:auto;margin:0}
+  .events{display:grid;gap:0;max-height:300px;overflow:auto}
+  .event{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font:11px var(--mono)}
+  .event:last-child{border-bottom:0}
+  .event .e-time{color:var(--dim)}
+  .event .e-kind{color:var(--text2)}
+  .event .e-detail{grid-column:2;color:var(--dim);font-size:10.5px;word-break:break-word}
+
+  /* ---------------- toasts ---------------- */
+  .toasts{position:fixed;right:18px;bottom:18px;z-index:60;display:grid;gap:8px;max-width:min(380px,92vw)}
+  .toast{background:var(--panel);border:1px solid var(--line2);border-left:3px solid var(--accent);
+    border-radius:10px;padding:11px 14px;font:12px var(--mono);color:var(--text2);box-shadow:var(--shadow);
+    animation:slidein .25s ease-out}
+  .toast.error{border-left-color:var(--red)} .toast.ok{border-left-color:var(--green)}
+  @keyframes slidein{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+
+  /* ---------------- skeleton ---------------- */
+  .sk{background:linear-gradient(90deg,var(--panel2) 25%,var(--line) 50%,var(--panel2) 75%);
+    background-size:200% 100%;animation:shimmer 1.3s linear infinite;border-radius:6px}
+  @keyframes shimmer{to{background-position:-200% 0}}
+  .hidden{display:none !important}
+
+  /* ---------------- responsive ---------------- */
+  @media(max-width:1050px){.kpis{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:1fr}}
+  @media(max-width:680px){
+    .wrap{padding:16px 12px 40px}.kpis{grid-template-columns:repeat(2,1fr)}
+    .panel{padding:16px 14px}.taskname{max-width:150px}
+    .col-2 .hide-sm{display:none}
+    .composefoot{flex-wrap:wrap}.composefoot .btn{width:100%}
+    header .chip{display:none}
+  }
+  @media(max-width:480px){.kpis{grid-template-columns:repeat(2,1fr)}.kpi .value{font-size:26px}}
+  @media(prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="logo">
+    <div class="logo" aria-hidden="true">
       <svg viewBox="0 0 40 40" fill="none">
-        <path d="M20 3 35 11.5v17L20 37 5 28.5v-17L20 3Z" stroke="#5eead4" stroke-width="1.2" opacity=".65"/>
-        <path d="M20 10.5 28.5 15v9L20 28.5 11.5 24v-9L20 10.5Z" stroke="#7dd3fc" stroke-width="1.1"/>
-        <circle cx="20" cy="19.5" r="3.4" fill="#5eead4" opacity=".9"/>
-        <path d="M20 3v7.5M20 28.5V37M5 11.5l6.5 3.5M28.5 24.5 35 28M35 11.5 28.5 15M11.5 24 5 28" stroke="#a78bfa" stroke-width="1" opacity=".6"/>
+        <path d="M20 3 35 11.5v17L20 37 5 28.5v-17L20 3Z" stroke="var(--cyan)" stroke-width="1.2" opacity=".65"/>
+        <path d="M20 10.5 28.5 15v9L20 28.5 11.5 24v-9L20 10.5Z" stroke="var(--blue)" stroke-width="1.1"/>
+        <circle cx="20" cy="19.5" r="3.4" fill="var(--cyan)" opacity=".9"/>
+        <path d="M20 3v7.5M20 28.5V37M5 11.5l6.5 3.5M28.5 24.5 35 28M35 11.5 28.5 15M11.5 24 5 28" stroke="var(--violet)" stroke-width="1" opacity=".6"/>
       </svg>
     </div>
-    <div>
+    <div class="brand">
       <h1>AgentMesh <span>/ fleet control</span></h1>
-      <div class="statusline"><span class="dot"></span><span id="conn">connecting…</span></div>
+      <div class="statusline"><span class="dot" id="dot"></span><span id="conn">connecting…</span></div>
     </div>
     <div class="grow"></div>
-    <span class="mono" id="version"></span>
-    <button class="btn" id="pause">pause</button>
-    <button class="btn" id="tokenbtn">token</button>
+    <span class="chip mono" id="version">v…</span>
+    <button class="btn ghost" id="theme" title="Toggle theme (T)">◐ theme</button>
+    <button class="btn" id="pause" title="Pause live polling">⏸ pause</button>
+    <button class="btn" id="tokenbtn" title="Set API token">⌁ token</button>
   </header>
 
-  <section class="kpis">
-    <div class="card kpi active"><div class="label">Active sandboxes</div><div class="value" id="k-active">–</div><div class="sub" id="k-active-sub">leased + running</div></div>
-    <div class="card kpi queued"><div class="label">Queued</div><div class="value" id="k-queued">–</div><div class="sub" id="k-queued-sub">waiting for capacity</div></div>
-    <div class="card kpi ok"><div class="label">Succeeded</div><div class="value" id="k-ok">–</div><div class="sub" id="k-ok-sub">all time</div></div>
-    <div class="card kpi fail"><div class="label">Failed</div><div class="value" id="k-fail">–</div><div class="sub" id="k-fail-sub">failed + timed out</div></div>
-    <div class="card kpi"><div class="label">Workers online</div><div class="value" id="k-workers">–</div><div class="sub" id="k-workers-sub">sandbox capacity</div></div>
+  <section class="kpis" aria-label="Fleet overview">
+    <div class="card kpi active"><div class="label"><span class="ic">◈</span>Active sandboxes</div><div class="value" id="k-active">–</div><div class="sub" id="k-active-sub">leased + running</div></div>
+    <div class="card kpi queued"><div class="label"><span class="ic">≡</span>Queued</div><div class="value" id="k-queued">–</div><div class="sub" id="k-queued-sub">waiting for capacity</div></div>
+    <div class="card kpi ok"><div class="label"><span class="ic">✓</span>Succeeded</div><div class="value" id="k-ok">–</div><div class="sub" id="k-ok-sub">all time</div></div>
+    <div class="card kpi fail"><div class="label"><span class="ic">!</span>Failed</div><div class="value" id="k-fail">–</div><div class="sub" id="k-fail-sub">failed + timed out</div></div>
+    <div class="card kpi workers"><div class="label"><span class="ic">◉</span>Workers online</div><div class="value" id="k-workers">–</div><div class="sub" id="k-workers-sub">sandbox capacity</div></div>
   </section>
 
   <div class="grid">
-    <div style="display:grid;gap:16px">
+    <!-- left column -->
+    <div class="col col-1">
       <section class="card panel composer">
-        <h2>New task <span class="tag" id="compose-workers">checking workers…</span></h2>
+        <h2><span class="ic">＋</span>New task <span class="tag" id="compose-workers">checking workers…</span></h2>
         <textarea class="field" id="c-prompt" spellcheck="false"
-          placeholder="Describe the task for the agent — e.g. &quot;Run the test suite and fix the failing tests. Do not touch CI config.&quot;"></textarea>
+          placeholder="Describe the task — e.g. “Run the test suite and fix the failing tests. Do not touch CI config.”"></textarea>
         <div class="fields">
           <label>agent<input class="field" id="c-kind" list="agent-kinds" value="mock" spellcheck="false" /></label>
           <label>model<select class="field" id="c-model"><option value="">— none —</option></select></label>
@@ -198,50 +320,63 @@
           <label>memory MB<input class="field" id="c-mem" type="number" min="32" max="131072" step="128" value="512" /></label>
         </div>
         <datalist id="agent-kinds">
-          <option value="mock"></option>
-          <option value="claude"></option>
-          <option value="codex"></option>
-          <option value="opencode"></option>
-          <option value="ollama"></option>
+          <option value="mock"></option><option value="claude"></option><option value="codex"></option>
+          <option value="opencode"></option><option value="ollama"></option>
         </datalist>
         <div class="composefoot">
-          <div class="fineprint" id="compose-msg">one fresh sandbox per task · network off unless the task allows it</div>
-          <button class="btn primary" id="c-submit">run task</button>
+          <div class="fineprint msg info" id="compose-msg">one fresh sandbox per task · network off unless the task allows it</div>
+          <button class="btn primary" id="c-submit">▷ run task <span class="kbd">⌘↵</span></button>
         </div>
       </section>
 
       <section class="card panel">
-        <h2>Queue throughput <span class="tag" id="throughput"></span></h2>
+        <h2><span class="ic">≋</span>Queue throughput <span class="tag" id="throughput">—</span></h2>
         <div class="bars">
           <div class="bar"><div class="top"><span>CPU allocated</span><b id="cpu-txt">–</b></div><div class="track"><div class="fill" id="cpu-bar" style="width:0%"></div></div></div>
           <div class="bar"><div class="top"><span>Memory allocated</span><b id="mem-txt">–</b></div><div class="track"><div class="fill violet" id="mem-bar" style="width:0%"></div></div></div>
           <div class="bar"><div class="top"><span>Sandbox slots</span><b id="slot-txt">–</b></div><div class="track"><div class="fill amber" id="slot-bar" style="width:0%"></div></div></div>
         </div>
         <div class="tenants">
-          <h2 style="margin:18px 0 4px">Tenant fairness <span class="tag">weighted fair queue</span></h2>
+          <h2 style="margin:0 0 6px"><span class="ic">⚖</span>Tenant fairness <span class="tag">weighted fair queue</span></h2>
           <div id="tenants"><div class="empty">no tenants yet</div></div>
         </div>
       </section>
 
       <section class="card panel">
-        <h2>Tasks <span class="tag">latest 25</span></h2>
+        <h2><span class="ic">▤</span>Tasks <span class="tag" id="task-count">latest 25</span></h2>
+        <div class="toolbar">
+          <div class="search">
+            <svg viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            <input id="task-search" placeholder="Search name, id, worker, tenant…" spellcheck="false" />
+            <span class="kbd">/</span>
+          </div>
+          <select class="field" id="filter-status"><option value="">all statuses</option>
+            <option value="queued">queued</option><option value="leased">leased</option>
+            <option value="running">running</option><option value="succeeded">succeeded</option>
+            <option value="failed">failed</option><option value="timed_out">timed_out</option>
+            <option value="canceled">canceled</option></select>
+          <select class="field" id="filter-tenant"><option value="">all tenants</option></select>
+          <button class="btn ghost" id="clear-filters" title="Clear filters">clear</button>
+        </div>
         <div class="tablescroll tall">
           <table>
-            <thead><tr><th>Task</th><th>Status</th><th>Tenant</th><th>Attempt</th><th>Worker</th><th>Name</th><th>Age</th></tr></thead>
+            <thead><tr><th>Task</th><th>Status</th><th class="hide-sm">Tenant</th><th class="hide-sm">Attempt</th><th class="hide-sm">Worker</th><th>Name</th><th>Age</th></tr></thead>
             <tbody id="tasks"><tr><td colspan="7"><div class="empty">waiting for tasks…</div></td></tr></tbody>
           </table>
         </div>
+        <div class="fineprint" style="margin-top:10px">Click a task to inspect its spec, events and logs.</div>
       </section>
     </div>
 
-    <div style="display:grid;gap:16px;align-content:start">
+    <!-- right column -->
+    <div class="col col-2">
       <section class="card panel">
-        <h2>Workers <span class="tag" id="worker-count"></span></h2>
+        <h2><span class="ic">◉</span>Workers <span class="tag" id="worker-count"></span></h2>
         <div class="workers" id="workers"><div class="empty">no workers registered</div></div>
       </section>
       <section class="card panel">
-        <h2>Runtime <span class="tag">control plane</span></h2>
-        <div class="bars">
+        <h2><span class="ic">⚙</span>Runtime <span class="tag">control plane</span></h2>
+        <div class="bars kv">
           <div class="bar"><div class="top"><span>Lease TTL</span><b id="r-lease">–</b></div></div>
           <div class="bar"><div class="top"><span>Avg queue wait</span><b id="r-wait">–</b></div></div>
           <div class="bar"><div class="top"><span>Avg agent duration</span><b id="r-dur">–</b></div></div>
@@ -250,19 +385,18 @@
         </div>
       </section>
       <section class="card panel">
-        <h2>Models <span class="tag" id="model-count">catalog</span></h2>
-        <div class="modeltools">
-          <label class="switch"><input type="checkbox" id="free-only" checked /> free models only</label>
+        <h2><span class="ic">◇</span>Models <span class="tag" id="model-count">catalog</span></h2>
+        <div class="modeltools" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px">
+          <label class="switch" style="display:inline-flex;align-items:center;gap:7px;font:11px var(--mono);color:var(--muted);cursor:pointer;user-select:none;border:1px solid var(--line);border-radius:8px;padding:6px 9px;background:var(--bg2)">
+            <input type="checkbox" id="free-only" checked style="accent-color:var(--cyan);margin:0" /> free models only</label>
           <button class="btn" id="import-openrouter">import openrouter</button>
         </div>
-        <div class="modeltools">
+        <div class="modeltools" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px">
           <input class="field" id="ollama-url" value="http://127.0.0.1:11434" spellcheck="false"
                  placeholder="http://127.0.0.1:11434" />
           <button class="btn" id="import-ollama">import ollama</button>
         </div>
-        <div class="fineprint" id="model-msg" style="margin:0 0 10px">
-          metadata only · API keys are read from env and never stored
-        </div>
+        <div class="fineprint msg" id="model-msg" style="margin:0 0 10px">metadata only · API keys are read from env and never stored</div>
         <div class="tablescroll models">
           <table>
             <thead><tr><th>Model</th><th>Price</th><th>Context</th><th></th></tr></thead>
@@ -271,7 +405,7 @@
         </div>
       </section>
       <section class="card panel">
-        <h2>Isolation <span class="tag">per agent</span></h2>
+        <h2><span class="ic">⛨</span>Isolation <span class="tag">per agent</span></h2>
         <div class="mono" style="line-height:1.9;color:var(--dim);font-size:11px">
           one container or microVM per task<br/>
           private workspace + network namespace<br/>
@@ -285,33 +419,86 @@
 
   <footer>
     <span>AgentMesh control plane</span><span id="foot-uptime"></span>
-    <span style="margin-left:auto">polling /v1/stats · 1.5s</span>
+    <span class="grow"></span>
+    <span>polling /v1/stats · 1.5s</span>
+    <span><span class="kbd">n</span> new task · <span class="kbd">/</span> search · <span class="kbd">t</span> theme</span>
   </footer>
 </div>
 
+<!-- token modal -->
 <div class="overlay" id="overlay">
   <div class="modal">
     <h3>API token required</h3>
-    <p>The control plane has authentication enabled. Paste a bearer token to view live fleet state.</p>
+    <p class="sub">The control plane has authentication enabled. Paste a bearer token to view live fleet state.</p>
     <input id="tokeninput" type="password" placeholder="token" autocomplete="off" />
-    <div class="row"><button class="btn" id="cleartoken">clear</button><button class="btn" id="savetoken" style="border-color:#2b4a52;color:var(--cyan)">connect</button></div>
-    <div class="fineprint">Kept in this tab's sessionStorage only — never written to disk, config files, or the database. Sent as Authorization: Bearer.</div>
+    <div class="row"><button class="btn" id="cleartoken">clear</button><button class="btn primary" id="savetoken">connect</button></div>
+    <div class="fineprint" style="margin-top:14px">Kept in this tab's sessionStorage only — never written to disk, config files, or the database. Sent as <span class="kbd">Authorization: Bearer</span>.</div>
   </div>
 </div>
 
+<!-- task detail modal -->
+<div class="overlay" id="detail-overlay">
+  <div class="modal wide">
+    <div class="detail-head">
+      <div class="grow">
+        <div id="d-status" style="margin-bottom:6px"></div>
+        <h3 id="d-name">task</h3>
+        <div class="mono" id="d-id" style="font-size:11px"></div>
+      </div>
+      <button class="btn ghost" id="d-close" title="Close (Esc)">✕</button>
+    </div>
+    <div class="dgrid" id="d-grid"></div>
+    <div class="tabs">
+      <button class="tab active" data-tab="spec">Spec</button>
+      <button class="tab" data-tab="events">Events</button>
+      <button class="tab" data-tab="logs">Logs</button>
+      <button class="tab" data-tab="result">Result</button>
+    </div>
+    <div class="tabview active" id="tab-spec"><pre class="log" id="d-spec"></pre></div>
+    <div class="tabview" id="tab-events"><div class="events" id="d-events"></div></div>
+    <div class="tabview" id="tab-logs"><pre class="log" id="d-logs"></pre></div>
+    <div class="tabview" id="tab-result"><pre class="log" id="d-result"></pre></div>
+    <div class="row">
+      <button class="btn danger" id="d-cancel">cancel task</button>
+      <button class="btn" id="d-retry">retry</button>
+      <button class="btn ghost" id="d-close2">close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
 <script>
 const $ = id => document.getElementById(id);
+const STORE = {
+  tokenKey:"agentmesh_token", modelFreeKey:"agentmesh_models_free_only",
+  ollamaKey:"agentmesh_ollama_url", composeModelKey:"agentmesh_compose_model",
+  themeKey:"agentmesh_theme"
+};
 const legacyToken = localStorage.getItem("agentmesh_token") || "";
 if (legacyToken) localStorage.removeItem("agentmesh_token");
+
 const state = {
   paused:false, timer:null, lastTotal:null, lastAt:null,
-  // Tokens live in sessionStorage (this tab only) and are never persisted to
-  // disk, the config file, or the control-plane database.
-  token: sessionStorage.getItem("agentmesh_token") || legacyToken,
-  modelsFreeOnly: localStorage.getItem("agentmesh_models_free_only") !== "0",
-  workersOnline: 0, freeSlots: 0, flash: null, flashTimer: null, watchSeq: 0
+  token: sessionStorage.getItem(STORE.tokenKey) || legacyToken,
+  modelsFreeOnly: localStorage.getItem(STORE.modelFreeKey) !== "0",
+  workersOnline:0, freeSlots:0, flash:null, flashTimer:null, watchSeq:0,
+  tasks:[], tenants:[], detailId:null, detailOpen:false
 };
-if (state.token) sessionStorage.setItem("agentmesh_token", state.token);
+if (state.token) sessionStorage.setItem(STORE.tokenKey, state.token);
+
+/* ---------- theme ---------- */
+(function initTheme(){
+  const t = localStorage.getItem(STORE.themeKey) || "dark";
+  document.documentElement.dataset.theme = t;
+})();
+function toggleTheme(){
+  const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = t;
+  localStorage.setItem(STORE.themeKey, t);
+}
+
+/* ---------- helpers ---------- */
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ago = ts => {
   if (!ts) return "–";
@@ -322,80 +509,140 @@ const ago = ts => {
   return Math.floor(s/86400) + "d";
 };
 const bytes = n => n > 1048576 ? (n/1048576).toFixed(1)+" MB" : n > 1024 ? (n/1024).toFixed(0)+" KB" : (n||0)+" B";
+const fmtTime = ts => ts ? new Date(ts*1000).toLocaleTimeString() : "–";
+function toast(text, tone){
+  const el = document.createElement("div");
+  el.className = "toast " + (tone||"");
+  el.textContent = text;
+  $("toasts").appendChild(el);
+  setTimeout(() => { el.style.opacity="0"; el.style.transform="translateX(16px)"; el.style.transition=".25s"; setTimeout(()=>el.remove(),260); }, 4200);
+}
 
 async function api(path, opts){
   const headers = Object.assign({}, (opts && opts.headers) || {});
   if (state.token) headers["Authorization"] = "Bearer " + state.token;
   const r = await fetch(path, Object.assign({}, opts || {}, {headers}));
-  if (r.status === 401) { $("overlay").classList.add("show"); throw new Error("unauthorized"); }
-  if (!r.ok) {
+  if (r.status === 401){ openOverlay($("overlay")); throw new Error("unauthorized"); }
+  if (!r.ok){
     let detail = path + " -> " + r.status;
-    try {
-      const body = await r.json();
-      if (body && body.detail) {
-        detail = typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail);
-      }
-    } catch (e) {}
+    try { const body = await r.json();
+      if (body && body.detail) detail = typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail);
+    } catch(e){}
     throw new Error(detail);
   }
   return r.json();
 }
 
+/* ---------- modals ---------- */
+function openOverlay(el){ el.classList.add("show"); }
+function closeOverlay(el){ el.classList.remove("show"); }
+[$("overlay"), $("detail-overlay")].forEach(ov => {
+  ov.addEventListener("mousedown", e => { if (e.target === ov) closeOverlay(ov); });
+});
+
+/* ---------- rendering ---------- */
 function pill(status){
   const cls = ["running","leased","queued","succeeded","failed","timed_out","canceled"].includes(status) ? status : "queued";
-  return `<span class="pill st-${cls}">${esc(status)}</span>`;
+  return `<span class="pill st-${cls}">${esc(status || "queued")}</span>`;
 }
 
-function renderTasks(tasks){
+function filteredTasks(){
+  const q = ($("task-search").value || "").trim().toLowerCase();
+  const st = $("filter-status").value;
+  const tenant = $("filter-tenant").value;
+  return state.tasks.filter(t =>
+    (!st || t.status === st) && (!tenant || t.tenant === tenant) &&
+    (!q || [t.name, t.id, t.tenant, t.worker_id].some(v => String(v||"").toLowerCase().includes(q)))
+  );
+}
+
+function renderTasks(){
   const body = $("tasks");
-  if (!tasks.length){ body.innerHTML = `<tr><td colspan="7"><div class="empty">waiting for tasks…</div></td></tr>`; return; }
-  body.innerHTML = tasks.map(t => `
-      <tr class="${t.id === state.flash ? "flash" : ""}">
-        <td class="mono taskid" title="${esc(t.id)}">…${esc(t.id.slice(-8))}</td>
-        <td>${pill(t.status)}</td>
-        <td class="mono">${esc(t.tenant)}</td>
-        <td class="mono">${t.attempts}/${t.max_retries+1}</td>
-        <td class="mono" title="${esc(t.worker_id || "")}">${esc((t.worker_id||"—").replace(/^worker_/,"…"))}</td>
-        <td class="taskname">${esc(t.name)}</td>
-        <td class="mono">${ago(t.created_at)}</td>
-      </tr>`).join("");
+  const list = filteredTasks();
+  const total = state.tasks.length;
+  $("task-count").textContent = (list.length === total ? "latest " + total : list.length + " / " + total) + " tasks";
+  if (!list.length){
+    const empty = state.tasks.length ? "no tasks match these filters" : "waiting for tasks…";
+    body.innerHTML = `<tr><td colspan="7"><div class="empty"><span class="big">▤</span>${empty}</div></td></tr>`;
+    return;
+  }
+  body.innerHTML = list.map(t => {
+    const id = String(t.id || "");
+    const attempts = Number(t.attempts || 0);
+    const max = Number(t.max_retries ?? 2) + 1;
+    const worker = String(t.worker_id || "").replace(/^worker_/,"…");
+    return `<tr class="clickable ${id && id === state.flash ? "flash" : ""}" data-task="${esc(id)}" tabindex="0">
+      <td class="mono taskid" title="${esc(id)}">…<span class="hash">${esc(id.slice(-8))}</span></td>
+      <td>${pill(t.status)}</td>
+      <td class="mono hide-sm">${esc(t.tenant)}</td>
+      <td class="mono hide-sm">${attempts}/${max}</td>
+      <td class="mono hide-sm" title="${esc(t.worker_id || "")}">${esc(worker || "—")}</td>
+      <td class="taskname" title="${esc(t.name)}">${esc(t.name)}</td>
+      <td class="mono">${ago(t.created_at)}</td>
+    </tr>`;
+  }).join("");
+  body.querySelectorAll("[data-task]").forEach(tr => {
+    const open = () => openTaskDetail(tr.dataset.task);
+    tr.onclick = open;
+    tr.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); open(); } };
+  });
 }
 
 function renderWorkers(workers){
   const el = $("workers");
   $("worker-count").textContent = workers.length + " total";
-  if (!workers.length){ el.innerHTML = `<div class="empty">no workers registered</div>`; return; }
-  el.innerHTML = workers.map(w => `
-    <div class="worker">
-      <div class="id">${esc(w.id)}</div>
-      <div class="st" style="color:${w.status==="online"?"var(--green)":w.status==="draining"?"var(--amber)":"var(--dim)"}">● ${esc(w.status)}</div>
-      <div class="detail">${esc(w.backend)} · ${w.free.slots}/${w.capacity.slots} slots · cpu ${w.free.cpu}/${w.capacity.cpu} · mem ${w.free.memory_mb}/${w.capacity.memory_mb} MB</div>
-    </div>`).join("");
+  if (!workers.length){ el.innerHTML = `<div class="empty"><span class="big">◉</span>no workers registered</div>`; return; }
+  el.innerHTML = workers.map(w => {
+    const color = w.status === "online" ? "var(--green)" : w.status === "draining" ? "var(--amber)" : "var(--dim)";
+    const slotsUsed = (w.capacity?.slots||0) - (w.free?.slots||0);
+    const pctW = w.capacity?.slots ? Math.round(100*slotsUsed/w.capacity.slots) : 0;
+    return `<div class="worker">
+      <div class="id" title="${esc(w.id)}">${esc(w.id)}</div>
+      <div class="st" style="color:${color}">● ${esc(w.status)}</div>
+      <div class="detail">${esc(w.backend)} · ${w.free?.slots??0}/${w.capacity?.slots??0} slots · cpu ${w.free?.cpu??0}/${w.capacity?.cpu??0} · mem ${w.free?.memory_mb??0}/${w.capacity?.memory_mb??0} MB</div>
+      <div class="wbar"><i style="width:${pctW}%"></i></div>
+    </div>`;
+  }).join("");
 }
 
 function pct(free, cap){ return cap > 0 ? Math.min(100, Math.max(0, 100*(cap-free)/cap)) : 0; }
 
 function renderTenants(tenants){
   const el = $("tenants");
-  if (!tenants || !tenants.length){ el.innerHTML = `<div class="empty">no tenants yet</div>`; return; }
-  el.innerHTML = tenants.map(t => `
+  state.tenants = tenants || [];
+  updateTenantFilter();
+  if (!state.tenants.length){ el.innerHTML = `<div class="empty">no tenants yet</div>`; return; }
+  el.innerHTML = state.tenants.map(t => `
     <div class="tenant">
       <span class="name">${esc(t.name)}</span>
-      <span class="meta">w=${t.weight} · active ${t.active}/${t.max_concurrent} · vt=${Number(t.virtual_time).toFixed(1)}</span>
+      <span class="meta">w=${t.weight} · active ${t.active}/${t.max_concurrent} · vt=${Number(t.virtual_time||0).toFixed(1)}</span>
     </div>`).join("");
+}
+
+function updateTenantFilter(){
+  const sel = $("filter-tenant");
+  const current = sel.value;
+  const names = [...new Set([...state.tenants.map(t=>t.name), ...state.tasks.map(t=>t.tenant).filter(Boolean)])].sort();
+  sel.innerHTML = `<option value="">all tenants</option>` + names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("");
+  sel.value = names.includes(current) ? current : "";
 }
 
 function modelMsg(text, tone){
   const el = $("model-msg");
   el.textContent = text;
-  el.style.color = tone === "error" ? "var(--red)" : tone === "ok" ? "var(--green)" : "var(--dim)";
+  el.className = "fineprint msg" + (tone === "error" ? " error" : tone === "ok" ? " ok" : "");
+}
+function composeMsg(text, tone){
+  const el = $("compose-msg");
+  el.textContent = text;
+  el.className = "fineprint msg " + (tone === "error" ? "error" : tone === "ok" ? "ok" : "info");
 }
 
 function renderModels(models){
   $("model-count").textContent = models.length + (state.modelsFreeOnly ? " free" : " total");
   const body = $("models");
   if (!models.length){
-    body.innerHTML = `<tr><td colspan="5"><div class="empty">no models imported</div></td></tr>`;
+    body.innerHTML = `<tr><td colspan="4"><div class="empty"><span class="big">◇</span>no models imported</div></td></tr>`;
     return;
   }
   let lastProvider = null;
@@ -403,14 +650,12 @@ function renderModels(models){
     const showProvider = m.provider !== lastProvider;
     lastProvider = m.provider;
     return `<tr>
-    <td>
-      <div class="modelname" title="${esc(m.id)}">${esc(m.name)}</div>
-      ${showProvider ? `<div class="modelprov">${esc(m.provider)}</div>` : ""}
-    </td>
-    <td><span class="badge ${m.free ? "free" : "paid"}">${m.free ? "free" : "paid"}</span></td>
-    <td class="mono">${m.context_length ? Math.round(m.context_length / 1000) + "k" : "–"}</td>
-    <td style="text-align:right"><button class="icon-btn" data-model="${esc(m.id)}">remove</button></td>
-  </tr>`;
+      <td><div class="modelname" title="${esc(m.id)}">${esc(m.name)}</div>
+        ${showProvider ? `<div class="modelprov">${esc(m.provider)}</div>` : ""}</td>
+      <td><span class="badge ${m.free ? "free" : "paid"}">${m.free ? "free" : "paid"}</span></td>
+      <td class="mono">${m.context_length ? Math.round(m.context_length / 1000) + "k" : "–"}</td>
+      <td style="text-align:right"><button class="icon-btn" data-model="${esc(m.id)}" title="Remove model">remove</button></td>
+    </tr>`;
   }).join("");
   body.querySelectorAll("[data-model]").forEach(btn => {
     btn.onclick = () => removeModel(btn.dataset.model);
@@ -419,7 +664,7 @@ function renderModels(models){
 
 async function loadModels(){
   try {
-    const data = await api("/v1/models");
+    const data = await api("/v1/models?free_only=" + (state.modelsFreeOnly ? "1" : "0"));
     const all = data.models || [];
     const shown = state.modelsFreeOnly ? all.filter(m => m.free) : all;
     fillModelOptions(shown);
@@ -431,7 +676,7 @@ async function loadModels(){
 
 function fillModelOptions(models){
   const select = $("c-model");
-  const current = select.value || localStorage.getItem("agentmesh_compose_model") || "";
+  const current = select.value || localStorage.getItem(STORE.composeModelKey) || "";
   const groups = new Map();
   for (const m of models){
     if (!m.name) continue;
@@ -455,18 +700,12 @@ function fillModelOptions(models){
   if (!found && current) select.value = "";
 }
 
-function composeMsg(text, tone){
-  const el = $("compose-msg");
-  el.textContent = text;
-  el.style.color = tone === "error" ? "var(--red)" : tone === "ok" ? "var(--green)" : "var(--dim)";
-}
-
+/* ---------- task actions ---------- */
 async function submitTask(){
   const prompt = $("c-prompt").value.trim();
   const kind = ($("c-kind").value.trim() || "mock").toLowerCase();
   if (!prompt){ composeMsg("write a prompt first", "error"); $("c-prompt").focus(); return; }
   if (!/^[a-z0-9][a-z0-9_-]{0,31}$/.test(kind)){ composeMsg("agent must match [a-z0-9][a-z0-9_-]{0,31}", "error"); return; }
-
   const payload = {
     name: "dash-" + Date.now().toString(36),
     tenant: $("c-tenant").value.trim() || "default",
@@ -485,21 +724,16 @@ async function submitTask(){
   composeMsg("submitting…");
   try {
     const data = await api("/v1/tasks", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify(payload)
+      method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)
     });
-    const task = data.task || {};
-    const id = task.id || "";
+    const id = (data.task && data.task.id) || "";
     flashTask(id);
     $("c-prompt").value = "";
+    toast("submitted " + id.slice(-8), "ok");
     await tick();
     watchTask(id);
-  } catch (err) {
-    composeMsg(String(err.message), "error");
-  } finally {
-    btn.disabled = false;
-  }
+  } catch (err) { composeMsg(String(err.message), "error"); toast(String(err.message), "error"); }
+  finally { btn.disabled = false; }
 }
 
 function flashTask(id){
@@ -515,9 +749,7 @@ async function watchTask(id){
   const terminal = ["succeeded", "failed", "timed_out", "canceled"];
   for (let i = 0; i < 20; i++){
     if (!current()) return;
-    if (i === 0){
-      composeMsg("queued " + id + (state.workersOnline ? " — waiting for a free slot…" : " — no worker online"));
-    }
+    if (i === 0) composeMsg("queued " + id.slice(-8) + (state.workersOnline ? " — waiting for a free slot…" : " — no worker online"), "info");
     await new Promise(resolve => setTimeout(resolve, i === 0 ? 400 : 900));
     if (!current()) return;
     let task;
@@ -525,87 +757,133 @@ async function watchTask(id){
     catch (err){ composeMsg(String(err.message), "error"); return; }
     const status = task.status || "";
     if (status === "leased" || status === "running"){
-      composeMsg("running " + id + " …", "ok");
+      composeMsg("running " + id.slice(-8) + " …", "ok");
     } else if (status === "succeeded"){
-      composeMsg("succeeded " + id, "ok");
-      flashTask(id);
-      await tick();
-      return;
+      composeMsg("succeeded " + id.slice(-8), "ok"); toast("task succeeded " + id.slice(-8), "ok");
+      flashTask(id); await tick(); return;
     } else if (terminal.includes(status)){
-      composeMsg(status + " " + id + (task.error ? " — " + task.error : ""), "error");
-      flashTask(id);
-      await tick();
-      return;
+      composeMsg(status + " " + id.slice(-8) + (task.error ? " — " + task.error : ""), "error");
+      flashTask(id); await tick(); return;
     } else if (!state.workersOnline){
-      composeMsg("queued " + id + " — no worker online. Start one: start.bat worker", "error");
+      composeMsg("queued " + id.slice(-8) + " — no worker online. Start a worker with the CLI.", "error");
     }
   }
-  composeMsg("still queued " + id + " — is a worker online?", "error");
+  composeMsg("still queued " + id.slice(-8) + " — is a worker online?", "error");
   await tick();
 }
 
-async function importOpenRouter(){
-  const btn = $("import-openrouter");
-  btn.disabled = true;
-  modelMsg("importing OpenRouter catalog…");
+async function taskAction(id, action){
   try {
-    const data = await api("/v1/models/import/openrouter", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({free_only: state.modelsFreeOnly})
-    });
-    modelMsg(
-      `imported ${data.inserted} new, updated ${data.updated} · ` +
-      (data.free_only ? "free pricing only" : "all pricing"),
-      "ok"
-    );
-    renderModels(data.models || []);
-  } catch (err) {
-    modelMsg(String(err.message), "error");
-  } finally {
-    btn.disabled = false;
-  }
+    const label = action === "cancel" ? "canceled" : "requeued";
+    await api("/v1/tasks/" + encodeURIComponent(id) + "/" + action, { method:"POST" });
+    toast("task " + id.slice(-8) + " " + label, "ok");
+    closeTaskDetail();
+    await tick();
+  } catch (err){ toast(String(err.message), "error"); }
 }
 
+/* ---------- task detail ---------- */
+async function openTaskDetail(id){
+  if (!id) return;
+  state.detailId = id; state.detailOpen = true;
+  openOverlay($("detail-overlay"));
+  $("d-name").textContent = "loading…";
+  $("d-id").textContent = id;
+  $("d-status").innerHTML = pill("queued");
+  $("d-spec").textContent = "loading…";
+  $("d-events").innerHTML = `<div class="empty">loading…</div>`;
+  $("d-logs").textContent = "loading…";
+  $("d-result").textContent = "loading…";
+  try {
+    const [task, ev, logs] = await Promise.all([
+      api("/v1/tasks/" + encodeURIComponent(id)),
+      api("/v1/tasks/" + encodeURIComponent(id) + "/events"),
+      api("/v1/tasks/" + encodeURIComponent(id) + "/logs")
+    ]);
+    if (!state.detailOpen || state.detailId !== id) return;
+    renderTaskDetail(task, ev.events || [], logs.logs || "");
+  } catch (err){ toast(String(err.message), "error"); }
+}
+
+function renderTaskDetail(task, events, logs){
+  $("d-name").textContent = task.name || "task";
+  $("d-id").textContent = task.id || "";
+  $("d-status").innerHTML = pill(task.status);
+  const cells = [
+    ["status", task.status], ["tenant", task.tenant],
+    ["attempts", (task.attempts||0) + "/" + ((task.max_retries??2)+1)],
+    ["worker", task.worker_id || "—"], ["created", fmtTime(task.created_at)],
+    ["queue wait", task.queue_wait_s != null ? task.queue_wait_s + "s" : "–"],
+    ["duration", task.duration_s != null ? task.duration_s + "s" : "–"],
+    ["exit code", task.exit_code ?? "–"]
+  ];
+  $("d-grid").innerHTML = cells.map(([k,v]) => `<div class="dcell"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`).join("");
+  if (task.error){
+    const el = document.createElement("div");
+    el.className = "dcell"; el.style.gridColumn = "1/-1"; el.style.borderColor = "rgba(251,113,133,.3)";
+    el.innerHTML = `<div class="k" style="color:var(--red)">error</div><div class="v">${esc(task.error)}</div>`;
+    $("d-grid").appendChild(el);
+  }
+  $("d-spec").textContent = JSON.stringify(task.spec || {}, null, 2);
+  $("d-logs").textContent = logs || "(no logs)";
+  $("d-result").textContent = task.result != null ? JSON.stringify(task.result, null, 2) : "(no result)";
+  $("d-events").innerHTML = events.length ? events.map(e => `<div class="event">
+      <span class="e-time">${esc(ago(e.ts))}</span>
+      <span class="e-kind">${esc(e.kind)}</span>
+      ${e.detail && Object.keys(e.detail).length ? `<span class="e-detail">${esc(JSON.stringify(e.detail))}</span>` : ""}
+    </div>`).join("") : `<div class="empty">no events recorded</div>`;
+
+  const terminal = ["succeeded","failed","timed_out","canceled"].includes(task.status);
+  $("d-cancel").disabled = terminal;
+  $("d-retry").disabled = !["failed","timed_out","canceled"].includes(task.status);
+}
+function closeTaskDetail(){ state.detailOpen = false; state.detailId = null; closeOverlay($("detail-overlay")); }
+
+/* ---------- catalog imports ---------- */
+async function importOpenRouter(){
+  const btn = $("import-openrouter"); btn.disabled = true;
+  modelMsg("importing OpenRouter catalog…");
+  try {
+    const data = await api("/v1/models/import/openrouter", { method:"POST",
+      headers:{"Content-Type":"application/json"}, body:JSON.stringify({free_only:state.modelsFreeOnly}) });
+    modelMsg(`imported ${data.inserted} new, updated ${data.updated} · ${data.free_only ? "free pricing only" : "all pricing"}`, "ok");
+    toast(`catalog: +${data.inserted} new, ${data.updated} updated`, "ok");
+    renderModels(data.models || []); loadModels();
+  } catch (err){ modelMsg(String(err.message), "error"); toast(String(err.message), "error"); }
+  finally { btn.disabled = false; }
+}
 async function importOllama(){
-  const btn = $("import-ollama");
-  btn.disabled = true;
+  const btn = $("import-ollama"); btn.disabled = true;
   const base = $("ollama-url").value.trim() || "http://127.0.0.1:11434";
   modelMsg("reading " + base + " …");
   try {
-    const data = await api("/v1/models/import/ollama", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({base_url: base})
-    });
-    localStorage.setItem("agentmesh_ollama_url", base);
+    const data = await api("/v1/models/import/ollama", { method:"POST",
+      headers:{"Content-Type":"application/json"}, body:JSON.stringify({base_url:base}) });
+    localStorage.setItem(STORE.ollamaKey, base);
     modelMsg(`imported ${data.inserted} new, updated ${data.updated} local models`, "ok");
-    renderModels(data.models || []);
-  } catch (err) {
-    modelMsg(String(err.message), "error");
-  } finally {
-    btn.disabled = false;
-  }
+    toast(`ollama: +${data.inserted} new, ${data.updated} updated`, "ok");
+    renderModels(data.models || []); loadModels();
+  } catch (err){ modelMsg(String(err.message), "error"); toast(String(err.message), "error"); }
+  finally { btn.disabled = false; }
 }
-
 async function removeModel(id){
   try {
-    await api("/v1/models/" + encodeURIComponent(id), {method: "DELETE"});
+    await api("/v1/models/" + encodeURIComponent(id), {method:"DELETE"});
     modelMsg("removed " + id, "ok");
     await loadModels();
-  } catch (err) {
-    modelMsg(String(err.message), "error");
-  }
+  } catch (err){ modelMsg(String(err.message), "error"); toast(String(err.message), "error"); }
 }
 
+/* ---------- polling ---------- */
 async function tick(){
   try {
     const [stats, tasks, workers] = await Promise.all([
-      api("/v1/stats"),
-      api("/v1/tasks?limit=25"),
-      api("/v1/workers")
+      api("/v1/stats"), api("/v1/tasks?limit=25"), api("/v1/workers")
     ]);
+    const dot = $("dot");
+    dot.className = "dot online";
     $("conn").textContent = "connected · " + new Date().toLocaleTimeString();
+    $("conn").style.color = "";
     $("version").textContent = "v" + (stats.version||"");
     const t = stats.tasks, w = stats.workers, by = t.by_status||{};
     $("k-active").textContent = t.active ?? 0;
@@ -618,17 +896,10 @@ async function tick(){
     $("k-ok-sub").textContent = (by.succeeded||0) + " completed agents";
     $("k-fail-sub").textContent = (by.failed||0) + " failed · " + (by.timed_out||0) + " timed out";
     $("k-workers-sub").textContent = w.free_slots + " of " + w.capacity_slots + " slots free";
-    state.workersOnline = w.online || 0;
-    state.freeSlots = w.free_slots || 0;
+    state.workersOnline = w.online || 0; state.freeSlots = w.free_slots || 0;
     const cw = $("compose-workers");
-    if (!state.workersOnline){
-      cw.textContent = "no workers online — tasks will wait";
-      cw.style.color = "var(--amber)";
-    } else {
-      cw.textContent = state.workersOnline + " worker" + (state.workersOnline === 1 ? "" : "s") +
-        " · " + state.freeSlots + " slots free";
-      cw.style.color = "var(--dim)";
-    }
+    if (!state.workersOnline){ cw.textContent = "no workers online — tasks will wait"; cw.style.color = "var(--amber)"; }
+    else { cw.textContent = state.workersOnline + " worker" + (state.workersOnline===1?"":"s") + " · " + state.freeSlots + " slots free"; cw.style.color = "var(--dim)"; }
     $("cpu-txt").textContent = w.free_cpu + " free / " + w.capacity_cpu + " cores";
     $("mem-txt").textContent = w.free_memory_mb + " free / " + w.capacity_memory_mb + " MB";
     $("slot-txt").textContent = w.free_slots + " free / " + w.capacity_slots;
@@ -641,17 +912,20 @@ async function tick(){
       $("throughput").textContent = rate > 0 ? "ingest " + (rate*60).toFixed(1) + "/min" : "steady state";
     }
     state.lastTotal = t.total; state.lastAt = now;
-    $("r-lease").textContent = stats.config.lease_ttl_s + "s";
+    const c = stats.config || {};
+    $("r-lease").textContent = (c.lease_ttl_s ?? "–") + "s";
     $("r-wait").textContent = t.avg_queue_wait_s != null ? t.avg_queue_wait_s + "s" : "–";
     $("r-dur").textContent = t.avg_duration_s != null ? t.avg_duration_s + "s" : "–";
     $("r-db").textContent = bytes(stats.db_size_bytes||0);
     $("r-auth").textContent = stats.auth_enabled ? "bearer token" : "open (dev)";
+    state.tasks = tasks.tasks || [];
     renderWorkers(workers.workers||[]);
-    renderTasks(tasks.tasks||[]);
     renderTenants(stats.tenants);
+    renderTasks();
     $("foot-uptime").textContent = "server time " + new Date().toLocaleTimeString();
   } catch (err) {
     if (String(err.message) !== "unauthorized") {
+      $("dot").className = "dot offline";
       $("conn").textContent = "disconnected · retrying";
       $("conn").style.color = "var(--red)";
     }
@@ -664,47 +938,73 @@ function loop(){
   tick().finally(() => { state.timer = setTimeout(loop, 1500); });
 }
 
+/* ---------- events ---------- */
 $("pause").onclick = () => {
   state.paused = !state.paused;
-  $("pause").textContent = state.paused ? "resume" : "pause";
+  $("pause").textContent = state.paused ? "▶ resume" : "⏸ pause";
   if (!state.paused) loop();
 };
-$("tokenbtn").onclick = () => $("overlay").classList.add("show");
+$("theme").onclick = toggleTheme;
+$("tokenbtn").onclick = () => { $("tokeninput").value = state.token; openOverlay($("overlay")); $("tokeninput").focus(); };
 $("savetoken").onclick = () => {
   state.token = $("tokeninput").value.trim();
-  sessionStorage.setItem("agentmesh_token", state.token);
-  $("overlay").classList.remove("show");
-  loop();
-  loadModels();
+  if (state.token) sessionStorage.setItem(STORE.tokenKey, state.token); else sessionStorage.removeItem(STORE.tokenKey);
+  closeOverlay($("overlay")); toast("token saved for this tab", "ok");
+  loop(); loadModels();
 };
 $("cleartoken").onclick = () => {
   state.token = "";
-  sessionStorage.removeItem("agentmesh_token");
-  localStorage.removeItem("agentmesh_token");
+  sessionStorage.removeItem(STORE.tokenKey); localStorage.removeItem("agentmesh_token");
   $("tokeninput").value = "";
 };
 $("free-only").checked = state.modelsFreeOnly;
 $("free-only").onchange = () => {
   state.modelsFreeOnly = $("free-only").checked;
-  localStorage.setItem("agentmesh_models_free_only", state.modelsFreeOnly ? "1" : "0");
+  localStorage.setItem(STORE.modelFreeKey, state.modelsFreeOnly ? "1" : "0");
   loadModels();
 };
-const savedOllama = localStorage.getItem("agentmesh_ollama_url");
+const savedOllama = localStorage.getItem(STORE.ollamaKey);
 if (savedOllama) $("ollama-url").value = savedOllama;
 $("import-openrouter").onclick = importOpenRouter;
 $("import-ollama").onclick = importOllama;
 $("c-submit").onclick = submitTask;
-$("c-model").onchange = () => {
-  localStorage.setItem("agentmesh_compose_model", $("c-model").value);
+$("c-model").onchange = () => localStorage.setItem(STORE.composeModelKey, $("c-model").value);
+$("task-search").addEventListener("input", renderTasks);
+$("filter-status").onchange = renderTasks;
+$("filter-tenant").onchange = renderTasks;
+$("clear-filters").onclick = () => {
+  $("task-search").value = ""; $("filter-status").value = ""; $("filter-tenant").value = ""; renderTasks();
 };
-$("c-prompt").addEventListener("keydown", e => {
-  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) submitTask();
+$("d-close").onclick = closeTaskDetail;
+$("d-close2").onclick = closeTaskDetail;
+$("d-cancel").onclick = () => { if (state.detailId) taskAction(state.detailId, "cancel"); };
+$("d-retry").onclick = () => { if (state.detailId) taskAction(state.detailId, "retry"); };
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+    document.querySelectorAll(".tabview").forEach(x=>x.classList.remove("active"));
+    tab.classList.add("active");
+    $("tab-" + tab.dataset.tab).classList.add("active");
+  };
 });
+$("c-prompt").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) submitTask(); });
 $("tokeninput").addEventListener("keydown", e => { if (e.key === "Enter") $("savetoken").click(); });
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) clearTimeout(state.timer);
-  else loop();
+document.addEventListener("keydown", e => {
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+  if (e.key === "Escape"){
+    if ($("detail-overlay").classList.contains("show")) closeTaskDetail();
+    else closeOverlay($("overlay"));
+    return;
+  }
+  if (typing) return;
+  if (e.key === "/"){ e.preventDefault(); $("task-search").focus(); }
+  else if (e.key.toLowerCase() === "n"){ e.preventDefault(); $("c-prompt").focus(); }
+  else if (e.key.toLowerCase() === "t"){ toggleTheme(); }
 });
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) clearTimeout(state.timer); else loop();
+});
+
 loadModels();
 loop();
 </script>
